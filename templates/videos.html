@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pskov Live - Видео</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&family=Open+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        .admin-panel {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+            .admin-panel h3 {
+                margin-top: 0;
+                color: white;
+            }
+
+        .admin-links {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .admin-btn {
+            background: white;
+            color: #667eea;
+            padding: 10px 20px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: transform 0.2s;
+        }
+
+            .admin-btn:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            }
+
+        .video-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+            gap: 30px;
+            margin-top: 30px;
+        }
+
+        .video-card {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+
+            .video-card:hover {
+                transform: translateY(-5px);
+            }
+
+        .video-player {
+            width: 100%;
+            height: 250px;
+            background: #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+            .video-player video {
+                width: 100%;
+                height: 100%;
+                object-fit: contain;
+            }
+
+        .video-info {
+            padding: 20px;
+        }
+
+        .video-title {
+            font-size: 1.3em;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .video-description {
+            color: #666;
+            line-height: 1.5;
+            margin-bottom: 15px;
+        }
+
+        .video-meta {
+            font-size: 0.9em;
+            color: #888;
+            border-top: 1px solid #eee;
+            padding-top: 10px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .video-actions {
+            margin-top: 15px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .action-btn {
+            padding: 8px 15px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-size: 0.9em;
+            font-weight: bold;
+        }
+
+        .edit-btn {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .delete-btn {
+            background: #f44336;
+            color: white;
+        }
+
+        .no-videos {
+            text-align: center;
+            padding: 50px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            color: #666;
+        }
+
+        .no-videos-icon {
+            font-size: 3em;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        @media (max-width: 768px) {
+            .video-container {
+                grid-template-columns: 1fr;
+            }
+
+            .admin-links {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="container">
+            <h1>Pskov Live</h1>
+            <p>Видео о Пскове</p>
+            <nav>
+                <a href="/">Главная</a>
+                <a href="/catalog/">Сувениры</a>
+                <a href="/blog/">Новости</a>
+                <a href="/videos/" class="active">Видео</a>
+                <a href="/about/">О сайте</a>
+                <a href="/contact/">Контакты</a>
+                <a href="/feedback/">Отзывы</a>
+
+                {% if user.is_authenticated %}
+                <a href="/profile/" class="auth-link">Профиль ({{ user.username }})</a>
+                <a href="/logout/" class="auth-link">Выйти</a>
+                {% else %}
+                <a href="/login/" class="auth-link">Вход</a>
+                <a href="/register/" class="auth-link">Регистрация</a>
+                {% endif %}
+            </nav>
+        </div>
+    </div>
+
+    <div class="container main-content">
+        <!-- Панель администратора (видна только суперпользователю) -->
+        {% if user.is_authenticated and user.is_superuser %}
+        <div class="admin-panel">
+            <h3>👑 Панель администратора</h3>
+            <p>Вы вошли как суперпользователь. У вас есть права на управление видео.</p>
+            <div class="admin-links">
+                <a href="/admin/videos/videopost/add/" class="admin-btn">
+                    ➕ Добавить новое видео
+                </a>
+                <a href="/admin/videos/videopost/" class="admin-btn">
+                    📋 Управление всеми видео
+                </a>
+                <a href="/admin/" class="admin-btn">
+                    ⚙️ Полная админ-панель
+                </a>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Отладочная информация (можно скрыть позже) -->
+        {% if debug %}
+        <div style="background: #e8f4f8; border: 1px solid #b6e0fe; padding: 15px; margin-bottom: 20px; border-radius: 5px;">
+            <h4 style="color: #0c5460; margin-top: 0;">🔍 Отладка</h4>
+            <p>Найдено видео: {{ videos|length }}</p>
+            <details>
+                <summary>Детали базы данных</summary>
+                <ul style="font-size: 0.9em;">
+                    {% for v in videos %}
+                    <li>
+                        <strong>{{ v.title }}</strong> (ID: {{ v.id }})<br>
+                        Файл: {{ v.video_file.name }}<br>
+                        URL: {{ v.video_file.url }}<br>
+                        Автор: {{ v.author.username }}
+                    </li>
+                    {% endfor %}
+                </ul>
+            </details>
+        </div>
+        {% endif %}
+
+        <h2>🎬 Видео о Пскове</h2>
+
+        <!-- Список видео -->
+        <div class="video-container">
+            {% if videos %}
+            {% for video in videos %}
+            <div class="video-card">
+                <div class="video-player">
+                    {% if video.video_file %}
+                    <video controls poster="{% static 'img/video-thumbnail.jpg' %}">
+                        <source src="{{ video.video_file.url }}" type="video/mp4">
+                        Ваш браузер не поддерживает видео.
+                    </video>
+                    {% else %}
+                    <div style="color: white; text-align: center;">
+                        <div style="font-size: 3em;">📹</div>
+                        <p>Видеофайл не загружен</p>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div class="video-info">
+                    <div class="video-title">{{ video.title }}</div>
+
+                    {% if video.description %}
+                    <div class="video-description">
+                        {{ video.description|truncatewords:30 }}
+                    </div>
+                    {% endif %}
+
+                    <div class="video-meta">
+                        <div>
+                            👤 {{ video.author.username|default:"Администрация" }}
+                        </div>
+                        <div>
+                            📅 {{ video.created_at|date:"d.m.Y" }}
+                        </div>
+                    </div>
+
+                    <!-- Кнопки действий для суперпользователя -->
+                    {% if user.is_authenticated and user.is_superuser %}
+                    <div class="video-actions">
+                        <a href="/admin/videos/videopost/{{ video.id }}/change/"
+                           class="action-btn edit-btn" target="_blank">
+                            ✏️ Редактировать
+                        </a>
+                        <a href="/admin/videos/videopost/{{ video.id }}/delete/"
+                           class="action-btn delete-btn" target="_blank"
+                           onclick="return confirm('Удалить видео «{{ video.title }}»?')">
+                            🗑️ Удалить
+                        </a>
+                    </div>
+                    {% endif %}
+
+                    <!-- Ссылка на прямое скачивание -->
+                    {% if video.video_file %}
+                    <div style="margin-top: 10px; font-size: 0.9em;">
+                        <a href="{{ video.video_file.url }}"
+                           style="color: #2196F3; text-decoration: none;"
+                           download>
+                            ⬇️ Скачать видео
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+            {% else %}
+            <div class="no-videos">
+                <div class="no-videos-icon">🎬</div>
+                <h3>Пока нет видео</h3>
+                <p>Видеогалерея пуста. Будьте первым, кто добавит видео о Пскове!</p>
+
+                {% if user.is_authenticated and user.is_superuser %}
+                <div style="margin-top: 20px;">
+                    <a href="/admin/videos/videopost/add/"
+                       style="background: #4CAF50; color: white; padding: 12px 25px;
+                              border-radius: 5px; text-decoration: none; font-weight: bold;">
+                        ➕ Добавить первое видео
+                    </a>
+                </div>
+                {% else %}
+                <p><small>Только администраторы могут добавлять видео.</small></p>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Статистика для админа -->
+        {% if user.is_authenticated and user.is_superuser and videos %}
+        <div style="margin-top: 40px; padding: 20px; background: #f8f9fa; border-radius: 10px;">
+            <h3>📊 Статистика</h3>
+            <p>Всего видео: {{ videos|length }}</p>
+            <p>Последнее добавлено: {{ videos.0.created_at|date:"d.m.Y H:i" }}</p>
+            <p><a href="/admin/videos/videopost/">Перейти к полному управлению →</a></p>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="footer">
+        <div class="container">
+            <p>© 2025 Pskov Live. Все права защищены.</p>
+            {% if user.is_superuser %}
+            <p style="font-size: 0.8em; color: #666;">
+                👑 Вы вошли как суперпользователь
+            </p>
+            {% endif %}
+        </div>
+    </div>
+
+    <script>
+        // Автоматическое воспроизведение первого видео при наведении (опционально)
+        document.addEventListener('DOMContentLoaded', function() {
+            const videos = document.querySelectorAll('video');
+
+            videos.forEach(video => {
+                video.addEventListener('mouseenter', function() {
+                    if (!this.hasAttribute('data-played')) {
+                        this.play().catch(e => console.log('Автовоспроизведение заблокировано'));
+                    }
+                });
+
+                video.addEventListener('mouseleave', function() {
+                    this.pause();
+                });
+
+                video.addEventListener('play', function() {
+                    this.setAttribute('data-played', 'true');
+                });
+            });
+        });
+
+        // Подтверждение удаления
+        function confirmDelete(videoTitle, url) {
+            if (confirm(`Вы уверены, что хотите удалить видео "${videoTitle}"?`)) {
+                window.location.href = url;
+            }
+            return false;
+        }
+    </script>
+</body>
+</html>

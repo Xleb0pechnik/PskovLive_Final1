@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pskov Live - Сувениры</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&family=Open+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="header">
+        <div class="container">
+            <h1>Pskov Live</h1>
+            <p>Каталог сувениров</p>
+            <nav>
+                <a href="/">Главная</a>
+                <a href="/catalog/" class="active">Сувениры</a>
+                <a href="/blog/">Новости</a>
+                <a href="/videos/">Видео</a>
+                <a href="/about/">О сайте</a>
+                <a href="/contact/">Контакты</a>
+                <a href="/feedback/">Отзывы</a>
+
+                {% if user.is_authenticated %}
+                <a href="/profile/" class="auth-link">Профиль ({{ user.username }})</a>
+                <a href="/logout/" class="auth-link">Выйти</a>
+                {% else %}
+                <a href="/login/" class="auth-link">Вход</a>
+                <a href="/register/" class="auth-link">Регистрация</a>
+                {% endif %}
+            </nav>
+        </div>
+    </div>
+
+    <div class="container main-content">
+        <h2>Сувениры из Пскова</h2>
+        <p>Здесь будут отображаться товары из вашего каталога.</p>
+
+        <div class="products">
+            <div class="product">
+                <h3>Псковский пряник</h3>
+                <p>Традиционное лакомство с многовековой историей. Изготовлен по старинным рецептам.</p>
+                <p class="price">450 руб.</p>
+            </div>
+            <div class="product">
+                <h3>Книга о Пскове</h3>
+                <p>Подробная история древнего города с иллюстрациями и картами. 300 страниц интересных фактов.</p>
+                <p class="price">890 руб.</p>
+            </div>
+            <div class="product">
+                <h3>Магнит с кремлем</h3>
+                <p>Памятный сувенир с изображением Псковского кремля. Отличный подарок туристам.</p>
+                <p class="price">250 руб.</p>
+            </div>
+            <div class="product">
+                <h3>Керамическая кружка</h3>
+                <p>Ручная работа псковских мастеров с традиционными орнаментами.</p>
+                <p class="price">1200 руб.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>© 2025 Pskov Live. Все права защищены.</p>
+    </div>
+</body>
+</html>

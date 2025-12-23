@@ -1,0 +1,26 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <title>{{ video.title }}</title>
+</head>
+<body>
+    <h1>{{ video.title }}</h1>
+
+    {% if user.is_superuser %}
+    <p>
+        <a href="/admin/videos/videopost/{{ video.pk }}/change/">✏️ Редактировать это видео</a>
+    </p>
+    {% endif %}
+
+    <video width="800" controls>
+        <source src="{{ video.video_file.url }}">
+        Ваш браузер не поддерживает видео.
+    </video>
+
+    <p>{{ video.description|linebreaks }}</p>
+
+    <p><small>Автор: {{ video.author.username }} | {{ video.created_at }}</small></p>
+
+    <p><a href="{% url 'video_list' %}">← Назад к списку видео</a></p>
+</body>
+</html>

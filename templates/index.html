@@ -1,0 +1,73 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pskov Live - Главная</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&family=Open+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="header">
+        <div class="container">
+            <h1>Pskov Live</h1>
+            <p>Ваш гид по Пскову</p>
+            <nav>
+                <a href="/">Главная</a>
+                <a href="/catalog/">Сувениры</a>
+                <a href="/blog/">Новости</a>
+                <a href="/videos/">Видео</a>
+                <a href="/about/">О сайте</a>
+                <a href="/contact/">Контакты</a>
+                <a href="/feedback/">Отзывы</a>
+
+                {% if user.is_authenticated %}
+                <span style="color: #ffd700;">👤 {{ user.username }}</span>
+                <a href="/profile/">Профиль</a>
+
+                <!-- Кнопка выхода с CSRF токеном -->
+                <form action="/logout/" method="post" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit" style="background: #dc3545; color: white; border: none; padding: 5px 10px; border-radius: 3px; cursor: pointer;">
+                        Выйти
+                    </button>
+                </form>
+                {% else %}
+                <a href="/login/" style="background: #28a745; color: white; padding: 5px 10px; border-radius: 3px;">Войти</a>
+                <a href="/register/" style="background: #007bff; color: white; padding: 5px 10px; border-radius: 3px;">Регистрация</a>
+                {% endif %}
+            </nav>
+        </div>
+    </div>
+
+    <div class="container main-content">
+        <div class="hero">
+            <h2>Pskov Live работает!</h2>
+            <p>Добро пожаловать на сайт-гид по древнему Пскову. Откройте для себя богатую историю, культуру и современную жизнь одного из древнейших городов России.</p>
+            <a href="/catalog/" class="btn">Смотреть сувениры</a>
+        </div>
+
+        <div class="features">
+            <div class="feature">
+                <h3>Сувениры</h3>
+                <p>Памятные подарки и уникальные изделия псковских мастеров. От традиционных пряников до современных сувениров.</p>
+            </div>
+            <div class="feature">
+                <h3>Новости</h3>
+                <p>Актуальные события, фестивали, выставки и важные новости из жизни Пскова и Псковской области.</p>
+            </div>
+            <div class="feature">
+                <h3>Видео</h3>
+                <p>Видеоэкскурсии по достопримечательностям, интервью с интересными людьми и репортажи с мероприятий.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>© 2025 Pskov Live. Все права защищены.</p>
+    </div>
+</body>
+</html>

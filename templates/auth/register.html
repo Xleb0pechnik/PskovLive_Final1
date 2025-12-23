@@ -1,0 +1,472 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pskov Live - Регистрация</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&family=Open+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        .register-container {
+            max-width: 500px;
+            margin: 40px auto;
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .register-header {
+            background: linear-gradient(135deg, var(--secondary), #2980b9);
+            color: white;
+            padding: 25px;
+            text-align: center;
+            position: relative;
+        }
+
+            .register-header::after {
+                content: '';
+                position: absolute;
+                bottom: 0;
+                left: 0;
+                width: 100%;
+                height: 4px;
+                background: linear-gradient(90deg, var(--secondary), var(--accent));
+            }
+
+        .register-body {
+            padding: 35px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: var(--primary);
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-family: 'Open Sans', sans-serif;
+            transition: all 0.3s;
+        }
+
+            .form-input:focus {
+                border-color: var(--secondary);
+                outline: none;
+                box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+            }
+
+            .form-input.error {
+                border-color: var(--accent);
+                background-color: #fdf2f2;
+            }
+
+        .error-message {
+            color: var(--accent);
+            font-size: 0.9rem;
+            margin-top: 8px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .hint-text {
+            color: var(--gray);
+            font-size: 0.85rem;
+            margin-top: 5px;
+            line-height: 1.4;
+        }
+
+        .register-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, var(--secondary), #2980b9);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            font-family: 'Montserrat', sans-serif;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+            .register-btn:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 10px 25px rgba(52, 152, 219, 0.4);
+                background: linear-gradient(135deg, #2980b9, var(--secondary));
+            }
+
+        .register-footer {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 25px;
+            border-top: 1px solid #eee;
+        }
+
+            .register-footer a {
+                color: var(--secondary);
+                text-decoration: none;
+                font-weight: 600;
+                transition: color 0.3s;
+            }
+
+                .register-footer a:hover {
+                    color: var(--primary);
+                    text-decoration: underline;
+                }
+
+        .password-rules {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+            border-left: 4px solid var(--secondary);
+        }
+
+            .password-rules ul {
+                margin: 0;
+                padding-left: 20px;
+                font-size: 0.85rem;
+                color: var(--gray);
+            }
+
+            .password-rules li {
+                margin-bottom: 5px;
+            }
+
+        @media (max-width: 576px) {
+            .register-container {
+                margin: 20px;
+            }
+
+            .register-body {
+                padding: 25px;
+            }
+        }
+
+        /* Стиль для сообщений */
+        .message-container {
+            max-width: 500px;
+            margin: 0 auto 20px;
+        }
+
+        .alert-message {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border-left: 4px solid;
+            font-weight: 600;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border-color: #2ecc71;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border-color: #e74c3c;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="container">
+            <h1>Pskov Live</h1>
+            <p>Регистрация аккаунта</p>
+            <nav>
+                <a href="/">Главная</a>
+                <a href="/catalog/">Сувениры</a>
+                <a href="/blog/">Новости</a>
+                <a href="/videos/">Видео</a>
+                <a href="/about/">О сайте</a>
+                <a href="/contact/">Контакты</a>
+                <a href="/feedback/">Отзывы</a>
+
+                {% if user.is_authenticated %}
+                <span style="color: #ffd700;">👤 {{ user.username }}</span>
+                <a href="/profile/">Профиль</a>
+
+                <!-- Кнопка выхода с CSRF токеном -->
+                <form action="/logout/" method="post" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit" style="background: #dc3545; color: white; border: none; padding: 5px 10px; border-radius: 3px; cursor: pointer;">
+                        Выйти
+                    </button>
+                </form>
+                {% else %}
+                <a href="/login/" style="background: #28a745; color: white; padding: 5px 10px; border-radius: 3px;">Войти</a>
+                <a href="/register/" class="active" style="background: #007bff; color: white; padding: 5px 10px; border-radius: 3px;">Регистрация</a>
+                {% endif %}
+            </nav>
+        </div>
+    </div>
+
+    <div class="container main-content">
+        <div class="hero" style="padding: 30px; text-align: center; margin-bottom: 40px;">
+            <h2 style="margin-bottom: 15px;">Создание аккаунта</h2>
+            <p style="max-width: 600px; margin: 0 auto; color: #666;">
+                Присоединяйтесь к сообществу Pskov Live! Создайте аккаунт, чтобы оставлять отзывы, сохранять любимые сувениры и получать персональные рекомендации.
+            </p>
+        </div>
+
+        <!-- Сообщения об ошибках -->
+        <div class="message-container">
+            {% if messages %}
+            {% for message in messages %}
+            <div class="alert-message {% if message.tags == 'success' %}alert-success{% else %}alert-error{% endif %}">
+                {% if message.tags == 'success' %}✅{% else %}❌{% endif %}
+                {{ message }}
+            </div>
+            {% endfor %}
+            {% endif %}
+
+            {% if form.non_field_errors %}
+            {% for error in form.non_field_errors %}
+            <div class="alert-message alert-error">
+                ❌ {{ error }}
+            </div>
+            {% endfor %}
+            {% endif %}
+        </div>
+
+        <div class="register-container">
+            <div class="register-header">
+                <h2 style="margin: 0; font-size: 1.8rem;">📝 Регистрация</h2>
+                <p style="margin: 10px 0 0; opacity: 0.9;">Заполните форму ниже</p>
+            </div>
+
+            <div class="register-body">
+                <form method="post" novalidate id="registerForm">
+                    {% csrf_token %}
+
+                    <!-- Скрытое поле email с пустым значением -->
+                    <input type="hidden" name="email" value="">
+
+                    <!-- Имя пользователя -->
+                    <div class="form-group">
+                        <label class="form-label" for="id_username">👤 Имя пользователя</label>
+                        <input type="text"
+                               name="username"
+                               id="id_username"
+                               class="form-input {% if form.username.errors %}error{% endif %}"
+                               placeholder="Введите имя пользователя"
+                               value="{{ form.username.value|default:'' }}"
+                               required
+                               autocomplete="username">
+                        {% if form.username.errors %}
+                        <div class="error-message">
+                            ❌ {{ form.username.errors.0 }}
+                        </div>
+                        {% endif %}
+                        <div class="hint-text">
+                            Не более 150 символов. Только буквы, цифры и @/./+/-/_.
+                        </div>
+                    </div>
+
+                    <!-- Пароль -->
+                    <div class="form-group">
+                        <label class="form-label" for="id_password1">🔒 Пароль</label>
+                        <input type="password"
+                               name="password1"
+                               id="id_password1"
+                               class="form-input {% if form.password1.errors %}error{% endif %}"
+                               placeholder="Введите пароль"
+                               required
+                               autocomplete="new-password">
+                        {% if form.password1.errors %}
+                        <div class="error-message">
+                            ❌ {{ form.password1.errors.0 }}
+                        </div>
+                        {% endif %}
+
+                        <div class="password-rules">
+                            <strong style="color: var(--primary); font-size: 0.9rem;">Требования к паролю:</strong>
+                            <ul>
+                                <li>Минимум 8 символов</li>
+                                <li>Не должен быть полностью из цифр</li>
+                                <li>Не должен быть слишком похож на имя пользователя</li>
+                                <li>Не должен быть слишком простым (например, "12345678")</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Подтверждение пароля -->
+                    <div class="form-group">
+                        <label class="form-label" for="id_password2">🔒 Подтверждение пароля</label>
+                        <input type="password"
+                               name="password2"
+                               id="id_password2"
+                               class="form-input {% if form.password2.errors %}error{% endif %}"
+                               placeholder="Повторите пароль"
+                               required
+                               autocomplete="new-password">
+                        {% if form.password2.errors %}
+                        <div class="error-message">
+                            ❌ {{ form.password2.errors.0 }}
+                        </div>
+                        {% endif %}
+                        <div class="hint-text">
+                            Введите тот же пароль для проверки.
+                        </div>
+                    </div>
+
+                    <!-- Кнопка регистрации -->
+                    <button type="submit" class="register-btn" id="submitBtn">
+                        <span>🚀</span> Зарегистрироваться
+                    </button>
+                </form>
+
+                <div class="register-footer">
+                    <p style="margin-bottom: 15px;">Уже есть аккаунт?</p>
+                    <a href="{% url 'login' %}" class="btn" style="background: linear-gradient(135deg, #28a745, #219653); padding: 12px 30px; display: inline-flex; align-items: center; gap: 8px;">
+                        <span>🔑</span> Войти в аккаунт
+                    </a>
+                    <p style="margin-top: 25px;">
+                        <a href="{% url 'index' %}" style="display: inline-flex; align-items: center; gap: 5px;">
+                            <span>←</span> Вернуться на главную
+                        </a>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Преимущества регистрации -->
+        <div class="features" style="margin-top: 60px;">
+            <div class="feature">
+                <h3>🌟 Преимущества аккаунта</h3>
+                <p>После регистрации вы сможете:</p>
+                <ul style="margin-top: 15px; padding-left: 20px;">
+                    <li>Оставлять отзывы о сувенирах и достопримечательностях</li>
+                    <li>Добавлять товары в избранное</li>
+                    <li>Получать персональные рекомендации</li>
+                    <li>Участвовать в обсуждениях</li>
+                    <li>Быть в курсе новых поступлений</li>
+                </ul>
+            </div>
+
+            <div class="feature">
+                <h3>🔒 Безопасность данных</h3>
+                <p>Мы заботимся о конфиденциальности ваших данных:</p>
+                <ul style="margin-top: 15px; padding-left: 20px;">
+                    <li>Пароли хранятся в зашифрованном виде</li>
+                    <li>Мы не передаем ваши данные третьим лицам</li>
+                    <li>Вы можете удалить аккаунт в любой момент</li>
+                    <li>Двухфакторная аутентификация (скоро)</li>
+                </ul>
+            </div>
+
+            <div class="feature">
+                <h3>📱 Удобный доступ</h3>
+                <p>Ваш аккаунт доступен с любого устройства:</p>
+                <ul style="margin-top: 15px; padding-left: 20px;">
+                    <li>Адаптивный дизайн для мобильных</li>
+                    <li>Быстрая загрузка страниц</li>
+                    <li>Удобная навигация</li>
+                    <li>Поддержка всех современных браузеров</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>© 2025 Pskov Live. Все права защищены.</p>
+        <p style="margin-top: 10px; font-size: 0.9rem; opacity: 0.8;">Создано с любовью к Пскову</p>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const form = document.getElementById('registerForm');
+            const submitBtn = document.getElementById('submitBtn');
+
+            // Валидация паролей в реальном времени
+            const password1 = document.getElementById('id_password1');
+            const password2 = document.getElementById('id_password2');
+
+            function validatePasswords() {
+                if (password1.value && password2.value) {
+                    if (password1.value !== password2.value) {
+                        password2.style.borderColor = '#e74c3c';
+                        password2.style.backgroundColor = '#fdf2f2';
+                        return false;
+                    } else {
+                        password2.style.borderColor = '#2ecc71';
+                        password2.style.backgroundColor = '#f0fdf4';
+                        return true;
+                    }
+                }
+                return true;
+            }
+
+            password1.addEventListener('input', validatePasswords);
+            password2.addEventListener('input', validatePasswords);
+
+            // Подсветка активного поля
+            const inputs = document.querySelectorAll('.form-input');
+            inputs.forEach(input => {
+                input.addEventListener('focus', function () {
+                    this.style.borderColor = '#3498db';
+                    this.style.boxShadow = '0 0 0 3px rgba(52, 152, 219, 0.2)';
+                });
+
+                input.addEventListener('blur', function () {
+                    if (!this.classList.contains('error')) {
+                        this.style.borderColor = '#e0e0e0';
+                        this.style.boxShadow = 'none';
+                    }
+                });
+            });
+
+            // Обработка отправки формы
+            form.addEventListener('submit', function (e) {
+                // Проверка паролей перед отправкой
+                if (!validatePasswords()) {
+                    e.preventDefault();
+                    alert('Пароли не совпадают!');
+                    return false;
+                }
+
+                // Показываем состояние загрузки
+                submitBtn.innerHTML = '<span>⏳</span> Регистрация...';
+                submitBtn.disabled = true;
+                submitBtn.style.opacity = '0.7';
+
+                return true;
+            });
+
+            // Автофокус на первое поле с ошибкой
+            const errorInputs = document.querySelectorAll('.form-input.error');
+            if (errorInputs.length > 0) {
+                errorInputs[0].focus();
+            } else {
+                // Автофокус на поле username при загрузке
+                document.getElementById('id_username').focus();
+            }
+
+            // Отладка: логируем данные формы при отправке
+            console.log('Форма регистрации загружена');
+        });
+    </script>
+</body>
+</html>

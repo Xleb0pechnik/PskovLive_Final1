@@ -1,0 +1,93 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Новости - Pskov Live</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+</head>
+<body>
+    <div class="header">
+        <div class="container">
+            <h1>Pskov Live</h1>
+            <p>Новости Пскова</p>
+            <nav>
+                <a href="/">Главная</a>
+                <a href="/catalog/">Сувениры</a>
+                <a href="{% url 'news_list' %}">Новости</a>
+                <a href="/videos/">Видео</a>
+                <a href="/about/">О сайте</a>
+                <a href="/contact/">Контакты</a>
+                <a href="/feedback/">Отзывы</a>
+
+                {% if user.is_authenticated %}
+                <a href="/profile/" class="auth-link">Профиль ({{ user.username }})</a>
+                <a href="/logout/" class="auth-link">Выйти</a>
+                {% else %}
+                <a href="/login/" class="auth-link">Вход</a>
+                <a href="/register/" class="auth-link">Регистрация</a>
+                {% endif %}
+            </nav>
+        </div>
+    </div>
+
+    <div class="container main-content">
+        <h2>📰 Новости Пскова</h2>
+
+        <!-- Панель админа -->
+        {% if user.is_authenticated and user.is_superuser %}
+        <div style="background: #4CAF50; color: white; padding: 15px; border-radius: 5px; margin-bottom: 20px;">
+            <h3 style="margin-top: 0;">Панель администратора</h3>
+            <a href="/admin/news/newspost/add/" style="color: white; text-decoration: underline; margin-right: 15px;">
+                ✏️ Написать новость
+            </a>
+            <a href="/admin/news/newspost/" style="color: white; text-decoration: underline;">
+                📋 Управление новостями
+            </a>
+        </div>
+        {% endif %}
+
+        <!-- Список новостей -->
+        {% if news_list %}
+        {% for news in news_list %}
+        <div style="border: 1px solid #ddd; padding: 20px; margin-bottom: 20px; border-radius: 5px;">
+            <h3>{{ news.title }}</h3>
+
+            <div style="color: #666; font-size: 0.9em; margin-bottom: 10px;">
+                👤 {{ news.author.username }} |
+                📅 {{ news.created_at|date:"d.m.Y H:i" }}
+            </div>
+
+            {% if news.image %}
+            <img src="{{ news.image.url }}" alt="{{ news.title }}" style="max-width: 100%; border-radius: 5px;">
+            {% endif %}
+
+            <div style="margin: 15px 0;">
+                {{ news.content|truncatewords:50|linebreaks }}
+            </div>
+
+            <a href="{% url 'news_detail' news.pk %}" style="color: #4CAF50; text-decoration: none;">
+                ▶ Читать полностью
+            </a>
+        </div>
+        {% endfor %}
+        {% else %}
+        <div style="text-align: center; padding: 40px;">
+            <h3>📭 Пока нет новостей</h3>
+            <p>Следите за обновлениями!</p>
+
+            {% if user.is_authenticated and user.is_superuser %}
+            <p><a href="/admin/news/newspost/add/" style="color: #4CAF50;">Написать первую новость</a></p>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="footer">
+        <div class="container">
+            <p>© 2025 Pskov Live</p>
+        </div>
+    </div>
+</body>
+</html>

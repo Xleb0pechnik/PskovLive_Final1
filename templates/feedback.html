@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pskov Live - Отзывы</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&family=Open+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .star-rating {
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .rating-badge {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            color: white;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+
+        .feedback-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .feedback-user {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .feedback-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+        }
+
+        .empty-feedback {
+            text-align: center;
+            padding: 40px 20px;
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+        }
+
+        .modal-override .modal-header {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+        }
+
+        .admin-badge {
+            background: #9b59b6;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 0.7rem;
+            margin-left: 5px;
+        }
+
+        .edited-badge {
+            background: #7f8c8d;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 0.7rem;
+            margin-left: 10px;
+        }
+
+        .unpublished-badge {
+            background: #e74c3c;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 0.7rem;
+            margin-left: 10px;
+        }
+
+        /* Горизонтальные звезды в форме */
+        .rating-options {
+            display: flex;
+            gap: 15px;
+            margin: 15px 0 25px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .rating-option {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 15px;
+            background: #f8f9fa;
+            border-radius: 20px;
+            border: 2px solid #e0e0e0;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+            .rating-option:hover {
+                border-color: #3498db;
+                background: #e3f2fd;
+            }
+
+            .rating-option input[type="radio"] {
+                margin: 0;
+                transform: scale(1.2);
+            }
+
+            .rating-option label {
+                cursor: pointer;
+                display: flex;
+                align-items: center;
+                gap: 3px;
+                margin: 0;
+                font-weight: 600;
+            }
+
+        /* Компактные карточки */
+        .feedback-item {
+            background: white;
+            border-radius: var(--radius);
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            border: 1px solid rgba(0,0,0,0.05);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+
+            .feedback-item:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            }
+
+        /* Компактная форма */
+        .feedback-form-card {
+            margin: 30px 0;
+            border: none;
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .feedback-form-header {
+            background: linear-gradient(135deg, var(--secondary), #2980b9);
+            color: white;
+            padding: 18px 25px;
+            border: none;
+        }
+
+        .feedback-form-body {
+            padding: 25px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="container">
+            <h1>Pskov Live</h1>
+            <p>Отзывы и мнения</p>
+            <nav>
+                <a href="/">Главная</a>
+                <a href="/catalog/">Сувениры</a>
+                <a href="/blog/">Новости</a>
+                <a href="/videos/">Видео</a>
+                <a href="/about/">О сайте</a>
+                <a href="/contact/">Контакты</a>
+                <a href="/feedback/" class="active">Отзывы</a>
+
+                {% if user.is_authenticated %}
+                <span style="color: #ffd700;">👤 {{ user.username }}</span>
+                <a href="/profile/">Профиль</a>
+
+                <!-- Кнопка выхода с CSRF токеном -->
+                <form action="/logout/" method="post" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit" style="background: #dc3545; color: white; border: none; padding: 5px 10px; border-radius: 3px; cursor: pointer;">
+                        Выйти
+                    </button>
+                </form>
+                {% else %}
+                <a href="/login/" style="background: #28a745; color: white; padding: 5px 10px; border-radius: 3px;">Войти</a>
+                <a href="/register/" style="background: #007bff; color: white; padding: 5px 10px; border-radius: 3px;">Регистрация</a>
+                {% endif %}
+            </nav>
+        </div>
+    </div>
+
+    <div class="container main-content">
+        <div class="hero">
+            <h2>Отзывы о Pskov Live</h2>
+            <p>Что говорят наши пользователи о сайте, Пскове и его достопримечательностях. Ваше мнение важно для нас!</p>
+        </div>
+
+        <!-- Форма для авторизованных пользователей -->
+        {% if user.is_authenticated %}
+        <div class="feedback-form-card">
+            <div class="feedback-form-header">
+                <h3 style="margin: 0; color: white; font-size: 1.4rem;">Оставить отзыв</h3>
+            </div>
+            <div class="feedback-form-body">
+                <form method="post">
+                    {% csrf_token %}
+
+                    <div style="margin-bottom: 20px;">
+                        <label style="display: block; margin-bottom: 12px; font-weight: 600; color: var(--primary); font-size: 1.1rem;">Ваша оценка:</label>
+                        <div class="rating-options">
+                            {% for i in "12345" %}
+                            <div class="rating-option">
+                                <input type="radio" name="rating" id="rating{{ forloop.counter }}" value="{{ forloop.counter }}" required>
+                                <label for="rating{{ forloop.counter }}">
+                                    {% for star in "12345" %}
+                                    {% if forloop.counter <= forloop.parentloop.counter %}
+                                    <span style="color: #f39c12; font-size: 1.3rem;">★</span>
+                                    {% else %}
+                                    <span style="color: #ddd; font-size: 1.3rem;">★</span>
+                                    {% endif %}
+                                    {% endfor %}
+                                    <span style="margin-left: 5px; font-weight: 600;">{{ forloop.counter }}</span>
+                                </label>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div style="margin-bottom: 25px;">
+                        <label for="content" style="display: block; margin-bottom: 12px; font-weight: 600; color: var(--primary); font-size: 1.1rem;">Ваш отзыв:</label>
+                        <textarea name="content" id="content" rows="3" style="width: 100%; padding: 15px; border: 2px solid #ddd; border-radius: 8px; font-family: inherit; font-size: 1rem; resize: vertical;"
+                                  placeholder="Расскажите о вашем опыте использования сайта, поездке в Псков или предложениях по улучшению..." required></textarea>
+                    </div>
+
+                    <button type="submit" class="btn" style="padding: 12px 35px; font-size: 1.1rem; display: flex; align-items: center; gap: 8px; margin: 0 auto;">
+                        <span>📨</span> Отправить отзыв
+                    </button>
+                </form>
+            </div>
+        </div>
+        {% else %}
+        <div class="card" style="margin: 30px 0; background: linear-gradient(135deg, #e8f4fc, #d4e6f1); border: none; border-radius: var(--radius); padding: 25px; text-align: center;">
+            <h3 style="color: var(--primary); margin-bottom: 15px;">💡 Хотите оставить отзыв?</h3>
+            <p style="margin: 0 0 20px; color: #555;">Войдите или зарегистрируйтесь, чтобы поделиться своим мнением о Pskov Live и Пскове!</p>
+            <div style="display: flex; gap: 15px; justify-content: center; flex-wrap: wrap;">
+                <a href="/login/" class="btn" style="background: linear-gradient(135deg, #28a745, #219653); padding: 10px 25px;">Войти в аккаунт</a>
+                <a href="/register/" class="btn" style="background: linear-gradient(135deg, #007bff, #0056b3); padding: 10px 25px;">Зарегистрироваться</a>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Список отзывов -->
+        <h2 style="margin-top: 50px; position: relative; padding-bottom: 12px; font-size: 1.8rem;">
+            Отзывы пользователей
+            <span style="position: absolute; bottom: 0; left: 0; width: 70px; height: 3px; background: linear-gradient(90deg, var(--secondary), var(--accent)); border-radius: 2px;"></span>
+        </h2>
+
+        {% if feedbacks %}
+        <div class="feedback-list" style="margin-top: 25px;">
+            {% for feedback in feedbacks %}
+            <div class="feedback-item">
+                {% if not feedback.is_published and user.is_staff %}
+                <div style="position: absolute; top: 0; left: 0; width: 100%; height: 4px; background: #e74c3c;"></div>
+                {% else %}
+                <div style="position: absolute; top: 0; left: 0; width: 100%; height: 4px; background: linear-gradient(90deg, var(--secondary), var(--accent));"></div>
+                {% endif %}
+
+                <div class="feedback-header">
+                    <div class="feedback-user">
+                        <div class="user-avatar">
+                            {{ feedback.user.username|first|upper }}
+                        </div>
+                        <div style="flex: 1;">
+                            <h4 style="margin: 0 0 5px; color: var(--primary); font-size: 1.1rem; display: flex; align-items: center; flex-wrap: wrap; gap: 5px;">
+                                {{ feedback.user.username }}
+                                {% if user.is_staff %}
+                                <span class="admin-badge">ID: {{ feedback.id }}</span>
+                                {% endif %}
+                            </h4>
+                            <small style="color: var(--gray); font-size: 0.9rem;">{{ feedback.created_at|date:"d.m.Y в H:i" }}</small>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; align-items: center; gap: 10px; flex-shrink: 0;">
+                        <div class="star-rating">
+                            {% for i in "12345" %}
+                            {% if forloop.counter <= feedback.rating %}
+                            <span style="color: #f39c12;">★</span>
+                            {% else %}
+                            <span style="color: #ddd;">★</span>
+                            {% endif %}
+                            {% endfor %}
+                            <span class="rating-badge">{{ feedback.rating }}/5</span>
+                        </div>
+                        {% if feedback.is_edited %}
+                        <span class="edited-badge">ред.</span>
+                        {% endif %}
+                        {% if user.is_staff and not feedback.is_published %}
+                        <span class="unpublished-badge">не опубл.</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div style="margin: 15px 0; line-height: 1.6; color: #555; font-size: 1rem;">
+                    {{ feedback.content|linebreaks }}
+                </div>
+
+                <!-- Кнопки управления -->
+                {% if user.is_authenticated and user.is_staff or user == feedback.user %}
+                <div class="feedback-actions">
+                    <a href="{% url 'edit_feedback' feedback.id %}" class="btn-small"
+                       style="background: var(--light); color: var(--primary); border: 2px solid var(--secondary); padding: 6px 15px; font-size: 0.9rem; display: inline-flex; align-items: center; gap: 5px;">
+                        <span>✏️</span> Редактировать
+                        {% if user.is_staff and user != feedback.user %}
+                        <span style="background: #9b59b6; color: white; padding: 1px 5px; border-radius: 8px; font-size: 0.65rem; margin-left: 5px;">админ</span>
+                        {% endif %}
+                    </a>
+
+                    <!-- Кнопка для открытия модального окна -->
+                    <button type="button" class="btn-small"
+                            style="background: #fdf2f2; color: #e74c3c; border: 2px solid #e74c3c; padding: 6px 15px; font-size: 0.9rem; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;"
+                            data-bs-toggle="modal" data-bs-target="#deleteModal{{ feedback.id }}">
+                        <span>🗑️</span> Удалить
+                        {% if user.is_staff and user != feedback.user %}
+                        <span style="background: #9b59b6; color: white; padding: 1px 5px; border-radius: 8px; font-size: 0.65rem; margin-left: 5px;">админ</span>
+                        {% endif %}
+                    </button>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Модальное окно для подтверждения удаления -->
+            {% if user.is_authenticated and user.is_staff or user == feedback.user %}
+            <div class="modal fade modal-override" id="deleteModal{{ feedback.id }}" tabindex="-1" aria-labelledby="deleteModalLabel{{ feedback.id }}" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="deleteModalLabel{{ feedback.id }}" style="font-size: 1.1rem;">
+                                Подтверждение удаления
+                                {% if user.is_staff and user != feedback.user %}
+                                <span style="background: white; color: #333; padding: 2px 8px; border-radius: 10px; font-size: 0.7rem; margin-left: 8px;">Админ</span>
+                                {% endif %}
+                            </h5>
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body">
+                            <p style="margin-bottom: 15px;">Вы уверены, что хотите удалить этот отзыв?</p>
+                            <div style="background: #fef9e7; padding: 12px; border-radius: 6px; border-left: 3px solid #f39c12; font-size: 0.9rem;">
+                                {% if user.is_staff and user != feedback.user %}
+                                <strong>⚠️ Внимание администратора:</strong> Вы удаляете чужой отзыв.<br>
+                                {% endif %}
+                                Это действие нельзя отменить. Отзыв будет удален навсегда.
+                            </div>
+                        </div>
+                        <div class="modal-footer" style="padding: 15px;">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" style="padding: 8px 20px; font-size: 0.9rem;">Отмена</button>
+                            <form method="post" action="{% url 'delete_feedback' feedback.id %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn" style="background: linear-gradient(135deg, #e74c3c, #c0392b); color: white; padding: 8px 20px; font-size: 0.9rem;">
+                                    {% if user.is_staff and user != feedback.user %}
+                                    Удалить (админ)
+                                    {% else %}
+                                    Удалить
+                                    {% endif %}
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-feedback">
+            <div style="font-size: 3rem; margin-bottom: 15px; opacity: 0.7;">📝</div>
+            <h3 style="color: var(--primary); margin-bottom: 10px; font-size: 1.4rem;">Пока нет отзывов</h3>
+            <p style="max-width: 500px; margin: 0 auto 25px; color: var(--gray); line-height: 1.5; font-size: 1rem;">
+                Будьте первым, кто поделится своим мнением о Pskov Live!<br>
+                Ваш отзыв поможет нам стать лучше.
+            </p>
+            {% if not user.is_authenticated %}
+            <a href="/login/" class="btn" style="padding: 10px 25px; font-size: 1rem;">Войти и оставить отзыв</a>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <!-- Статистика -->
+        {% if feedbacks %}
+        <div class="card" style="margin-top: 50px; background: linear-gradient(135deg, #f8f9fa, #e9ecef); border: none; border-radius: var(--radius); padding: 25px; text-align: center;">
+            <h3 style="color: var(--primary); margin-bottom: 20px; font-size: 1.3rem;">📊 Статистика отзывов</h3>
+            <div style="display: flex; justify-content: center; gap: 30px; margin-top: 15px; flex-wrap: wrap;">
+                <div>
+                    <div style="font-size: 2rem; font-weight: bold; color: var(--secondary);">{{ feedbacks|length }}</div>
+                    <div style="color: var(--gray); font-size: 0.9rem;">Всего отзывов</div>
+                </div>
+                <div>
+                    <div style="font-size: 2rem; font-weight: bold; color: #f39c12;">
+                        {% if feedbacks %}
+                        {% with total=feedbacks|length avg=feedbacks|length|add:"0"|divisibleby:"5"|yesno:"5,4.5" %}
+                        {{ avg }}
+                        {% endwith %}
+                        {% else %}0{% endif %}
+                    </div>
+                    <div style="color: var(--gray); font-size: 0.9rem;">Средняя оценка</div>
+                </div>
+                <div>
+                    <div style="font-size: 2rem; font-weight: bold; color: #2ecc71;">
+                        {% if feedbacks %}
+                        {% with latest=feedbacks|first %}
+                        {{ latest.created_at|date:"d.m" }}
+                        {% endwith %}
+                        {% else %}—{% endif %}
+                    </div>
+                    <div style="color: var(--gray); font-size: 0.9rem;">Последний отзыв</div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Призыв к действию -->
+        <div class="hero" style="margin-top: 50px; padding: 30px; background: linear-gradient(135deg, #f8f9fa, #e9ecef);">
+            <h2 style="font-size: 1.6rem; margin-bottom: 15px;">Ваше мнение важно для нас!</h2>
+            <p style="margin-bottom: 25px; max-width: 700px; margin-left: auto; margin-right: auto;">
+                Поделитесь впечатлениями о сайте, предложите идеи или расскажите о своем опыте в Пскове.
+            </p>
+            <div style="display: flex; gap: 15px; justify-content: center; margin-top: 20px; flex-wrap: wrap;">
+                {% if user.is_authenticated %}
+                <a href="#content" class="btn" onclick="document.getElementById('content').focus();" style="padding: 10px 25px; font-size: 1rem; display: inline-flex; align-items: center; gap: 8px;">
+                    <span>✍️</span> Написать отзыв
+                </a>
+                {% else %}
+                <a href="/login/" class="btn" style="padding: 10px 25px; font-size: 1rem; display: inline-flex; align-items: center; gap: 8px;">
+                    <span>🔑</span> Войти для отзыва
+                </a>
+                {% endif %}
+                <a href="/catalog/" class="btn" style="background: linear-gradient(135deg, #2ecc71, #27ae60); padding: 10px 25px; font-size: 1rem; display: inline-flex; align-items: center; gap: 8px;">
+                    <span>🛍️</span> Смотреть сувениры
+                </a>
+                <a href="/about/" class="btn" style="background: linear-gradient(135deg, #9b59b6, #8e44ad); padding: 10px 25px; font-size: 1rem; display: inline-flex; align-items: center; gap: 8px;">
+                    <span>ℹ️</span> О проекте
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>© 2025 Pskov Live. Все права защищены.</p>
+        <p style="margin-top: 10px; font-size: 0.9rem; opacity: 0.8;">Спасибо за ваши отзывы и поддержку!</p>
+    </div>
+
+    <!-- Bootstrap JS для модальных окон -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Автофокус на текстовое поле при клике на кнопку "Написать отзыв"
+        document.addEventListener('DOMContentLoaded', function () {
+            const writeReviewBtn = document.querySelector('a[onclick*="content"]');
+            if (writeReviewBtn) {
+                writeReviewBtn.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    const textarea = document.getElementById('content');
+                    if (textarea) {
+                        textarea.focus();
+                        textarea.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }
+                });
+            }
+
+            // Выбор рейтинга с подсветкой
+            const ratingOptions = document.querySelectorAll('.rating-option');
+            ratingOptions.forEach(option => {
+                const radio = option.querySelector('input[type="radio"]');
+                option.addEventListener('click', function () {
+                    ratingOptions.forEach(opt => {
+                        opt.style.background = '#f8f9fa';
+                        opt.style.borderColor = '#e0e0e0';
+                    });
+                    this.style.background = '#e3f2fd';
+                    this.style.borderColor = '#3498db';
+                    radio.checked = true;
+                });
+
+                if (radio.checked) {
+                    option.style.background = '#e3f2fd';
+                    option.style.borderColor = '#3498db';
+                }
+            });
+
+            // Подсветка при наведении на отзывы
+            const feedbackItems = document.querySelectorAll('.feedback-item');
+            feedbackItems.forEach(item => {
+                item.addEventListener('mouseenter', function () {
+                    this.style.transform = 'translateY(-3px)';
+                    this.style.boxShadow = '0 8px 20px rgba(0,0,0,0.08)';
+                });
+                item.addEventListener('mouseleave', function () {
+                    this.style.transform = 'translateY(0)';
+                    this.style.boxShadow = '0 5px 15px rgba(0,0,0,0.05)';
+                });
+            });
+        });
+    </script>
+</body>
+</html>

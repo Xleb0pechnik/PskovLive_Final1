@@ -1,0 +1,62 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ news.title }} - Pskov Live</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+</head>
+<body>
+    <div class="header">
+        <div class="container">
+            <h1>Pskov Live</h1>
+            <p>Новости Пскова</p>
+            <nav>
+                <a href="/">Главная</a>
+                <a href="/catalog/">Сувениры</a>
+                <a href="/blog/">Новости</a>
+                <a href="/videos/">Видео</a>
+                <a href="/about/">О сайте</a>
+                <a href="/contact/">Контакты</a>
+                <a href="/feedback/">Отзывы</a>
+
+                {% if user.is_authenticated %}
+                <a href="/profile/" class="auth-link">Профиль ({{ user.username }})</a>
+                <a href="/logout/" class="auth-link">Выйти</a>
+                {% else %}
+                <a href="/login/" class="auth-link">Вход</a>
+                <a href="/register/" class="auth-link">Регистрация</a>
+                {% endif %}
+            </nav>
+        </div>
+    </div>
+
+    <div class="container main-content">
+        <h2>{{ news.title }}</h2>
+
+        <div style="color: #666; margin-bottom: 20px;">
+            Автор: <strong>{{ news.author.username }}</strong> |
+            Опубликовано: {{ news.created_at|date:"d.m.Y H:i" }}
+        </div>
+
+        {% if news.image %}
+        <img src="{{ news.image.url }}" alt="{{ news.title }}" style="max-width: 100%; border-radius: 5px; margin-bottom: 20px;">
+        {% endif %}
+
+        <div style="line-height: 1.6;">
+            {{ news.content|linebreaks }}
+        </div>
+
+        <div style="margin-top: 30px;">
+            <a href="{% url 'news_list' %}" style="color: #4CAF50;">← Назад к списку новостей</a>
+        </div>
+    </div>
+
+    <div class="footer">
+        <div class="container">
+            <p>© 2025 Pskov Live</p>
+        </div>
+    </div>
+</body>
+</html>

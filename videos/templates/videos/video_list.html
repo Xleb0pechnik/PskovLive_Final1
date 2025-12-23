@@ -1,0 +1,81 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <title>Видео</title>
+    <style>
+        .admin-links {
+            background: #f0f0f0;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+        }
+
+        .video-item {
+            border: 1px solid #ddd;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <h1>📹 Видеогалерея</h1>
+
+    <!-- Отладка: покажем информацию о пользователе -->
+    <div style="color: gray; font-size: 12px;">
+        Текущий пользователь: {{ user.username|default:"Не авторизован" }}<br>
+        Суперпользователь: {{ user.is_superuser|yesno:"Да,Нет" }}<br>
+        Вошёл в систему: {{ user.is_authenticated|yesno:"Да,Нет" }}
+    </div>
+
+    <!-- Блок для суперпользователя -->
+    {% if user.is_authenticated and user.is_superuser %}
+    <div class="admin-links">
+        <h3>Админ-панель</h3>
+        <p>
+            <a href="/admin/videos/videopost/add/" style="color: green; font-weight: bold;">
+                ➕ Добавить новое видео
+            </a>
+            |
+            <a href="/admin/videos/videopost/">
+                ✏️ Управление всеми видео
+            </a>
+        </p>
+    </div>
+    {% endif %}
+
+    <!-- Список видео -->
+    <h2>Все видео:</h2>
+
+    {% if videos %}
+    {% for video in videos %}
+    <div class="video-item">
+        <h3>{{ video.title }}</h3>
+
+        {% if video.video_file %}
+        <video width="500" controls>
+            <source src="{{ video.video_file.url }}" type="video/mp4">
+            Ваш браузер не поддерживает видео.
+        </video>
+        {% else %}
+        <p style="color: red;">Видеофайл не загружен</p>
+        {% endif %}
+
+        <p>{{ video.description|truncatewords:50 }}</p>
+        <p>
+            <small>
+                Автор: {{ video.author.username|default:"Не указан" }} |
+                Дата: {{ video.created_at|date:"d.m.Y H:i" }}
+            </small>
+        </p>
+        <a href="{% url 'video_detail' video.pk %}">📺 Смотреть подробнее</a>
+    </div>
+    {% endfor %}
+    {% else %}
+    <p>Пока нет видео.</p>
+    {% if user.is_superuser %}
+    <p><a href="/admin/videos/videopost/add/">Добавить первое видео</a></p>
+    {% endif %}
+    {% endif %}
+</body>
+</html>

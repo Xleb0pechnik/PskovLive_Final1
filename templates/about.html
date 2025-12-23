@@ -1,0 +1,181 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pskov Live - О сайте</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&family=Open+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="header">
+        <div class="container">
+            <h1>Pskov Live</h1>
+            <p>О проекте</p>
+            <nav>
+                <a href="/">Главная</a>
+                <a href="/catalog/">Сувениры</a>
+                <a href="/blog/">Новости</a>
+                <a href="/videos/">Видео</a>
+                <a href="/about/" class="active">О сайте</a>
+                <a href="/contact/">Контакты</a>
+                <a href="/feedback/">Отзывы</a>
+
+                {% if user.is_authenticated %}
+                <span style="color: #ffd700;">👤 {{ user.username }}</span>
+                <a href="/profile/">Профиль</a>
+
+                <!-- Кнопка выхода с CSRF токеном -->
+                <form action="/logout/" method="post" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit" style="background: #dc3545; color: white; border: none; padding: 5px 10px; border-radius: 3px; cursor: pointer;">
+                        Выйти
+                    </button>
+                </form>
+                {% else %}
+                <a href="/login/" style="background: #28a745; color: white; padding: 5px 10px; border-radius: 3px;">Войти</a>
+                <a href="/register/" style="background: #007bff; color: white; padding: 5px 10px; border-radius: 3px;">Регистрация</a>
+                {% endif %}
+            </nav>
+        </div>
+    </div>
+
+    <div class="container main-content">
+        <div class="hero">
+            <h2>О проекте Pskov Live</h2>
+            <p>Ваш гид по древнему Пскову. Новости, сувениры, экскурсии и всё самое интересное о городе с тысячелетней историей.</p>
+        </div>
+
+        <!-- История проекта -->
+        <div class="features" style="margin-top: 40px;">
+            <div class="feature">
+                <h3>📜 Наша история</h3>
+                <p>Проект <strong>Pskov Live</strong> появился в 2023 году как инициатива местных энтузиастов. Мы заметили, что информации о Пскове в интернете много, но она разрозненная и не всегда актуальная.</p>
+                <p>Наша цель — создать единый ресурс, где можно найти всё о Пскове: от последних новостей до уникальных сувениров, от видеоэкскурсий до советов для туристов.</p>
+            </div>
+
+            <div class="feature">
+                <h3>🎯 Наша миссия</h3>
+                <p>Мы хотим сделать Псков ближе и понятнее для всех:</p>
+                <ul style="margin-top: 15px; padding-left: 20px;">
+                    <li>Для <strong>туристов</strong> — чтобы они могли легко спланировать поездку</li>
+                    <li>Для <strong>новых жителей</strong> — чтобы быстрее освоиться в городе</li>
+                    <li>Для <strong>местных</strong> — чтобы быть в курсе событий</li>
+                    <li>Для <strong>мастеров и гидов</strong> — чтобы рассказать о своих работах и услугах</li>
+                </ul>
+            </div>
+
+            <div class="feature">
+                <h3>🌟 Что мы предлагаем</h3>
+                <p>На сайте вы найдёте:</p>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin-top: 20px;">
+                    <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; border-left: 4px solid #3498db;">
+                        <h4 style="color: #3498db; margin-bottom: 10px;">Новости</h4>
+                        <p>Актуальные события, фестивали, выставки и важные новости города.</p>
+                    </div>
+                    <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; border-left: 4px solid #e74c3c;">
+                        <h4 style="color: #e74c3c; margin-bottom: 10px;">Сувениры</h4>
+                        <p>Памятные подарки и уникальные изделия псковских мастеров.</p>
+                    </div>
+                    <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; border-left: 4px solid #2ecc71;">
+                        <h4 style="color: #2ecc71; margin-bottom: 10px;">Видео</h4>
+                        <p>Видеоэкскурсии, интервью и репортажи с мероприятий.</p>
+                    </div>
+                    <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; border-left: 4px solid #9b59b6;">
+                        <h4 style="color: #9b59b6; margin-bottom: 10px;">Отзывы</h4>
+                        <p>Мнения гостей и жителей города, советы и рекомендации.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Для кого этот сайт -->
+        <div style="background: white; padding: 40px; border-radius: var(--radius); box-shadow: var(--shadow); margin-top: 60px;">
+            <h2>Для кого этот сайт?</h2>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 30px; margin-top: 30px;">
+                <div style="border: 1px solid #e0e0e0; border-radius: 10px; padding: 25px; transition: transform 0.3s;">
+                    <h3 style="color: #3498db; display: flex; align-items: center; gap: 10px;">
+                        <span>👨‍👩‍👧‍👦</span> Для туристов
+                    </h3>
+                    <p>Планируете поездку в Псков? У нас есть всё: от расписания мероприятий до советов, что привезти в подарок. Маршруты, достопримечательности, полезные контакты.</p>
+                    <a href="/catalog/" class="btn-small" style="margin-top: 15px;">Смотреть сувениры</a>
+                </div>
+
+                <div style="border: 1px solid #e0e0e0; border-radius: 10px; padding: 25px; transition: transform 0.3s;">
+                    <h3 style="color: #2ecc71; display: flex; align-items: center; gap: 10px;">
+                        <span>🏠</span> Для новых жителей
+                    </h3>
+                    <p>Недавно переехали? Поможем освоиться, узнать о городских событиях, найти интересные места и сообщества. Актуальная информация о жизни города.</p>
+                    <a href="/blog/" class="btn-small" style="margin-top: 15px;">Читать новости</a>
+                </div>
+
+                <div style="border: 1px solid #e0e0e0; border-radius: 10px; padding: 25px; transition: transform 0.3s;">
+                    <h3 style="color: #9b59b6; display: flex; align-items: center; gap: 10px;">
+                        <span>🎨</span> Для мастеров и гидов
+                    </h3>
+                    <p>Хотите рассказать о своих сувенирах или экскурсиях? Добавляйте материалы через наш сайт! Мы помогаем местным предпринимателям находить клиентов.</p>
+                    <a href="/contact/" class="btn-small" style="margin-top: 15px;">Связаться с нами</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Команда -->
+        <div style="background: linear-gradient(135deg, #2c3e50, #1a252f); color: white; padding: 50px; border-radius: var(--radius); margin-top: 60px; text-align: center;">
+            <h2 style="color: white;">Наша команда</h2>
+            <p style="max-width: 800px; margin: 20px auto 40px; font-size: 1.2rem; opacity: 0.9;">
+                Мы — небольшая команда энтузиастов: историки, гиды, фотографы и программисты, которые любят Псков и хотят делиться его красотой с другими.
+            </p>
+            <div style="display: flex; justify-content: center; gap: 30px; flex-wrap: wrap;">
+                <div style="text-align: center;">
+                    <div style="width: 100px; height: 100px; background: #3498db; border-radius: 50%; margin: 0 auto 15px; display: flex; align-items: center; justify-content: center; font-size: 2rem;">
+                        👨‍💻
+                    </div>
+                    <h4>Разработчики</h4>
+                    <p>Создание и поддержка сайта</p>
+                </div>
+                <div style="text-align: center;">
+                    <div style="width: 100px; height: 100px; background: #e74c3c; border-radius: 50%; margin: 0 auto 15px; display: flex; align-items: center; justify-content: center; font-size: 2rem;">
+                        📝
+                    </div>
+                    <h4>Контент-менеджеры</h4>
+                    <p>Новости и статьи</p>
+                </div>
+                <div style="text-align: center;">
+                    <div style="width: 100px; height: 100px; background: #2ecc71; border-radius: 50%; margin: 0 auto 15px; display: flex; align-items: center; justify-content: center; font-size: 2rem;">
+                        🎥
+                    </div>
+                    <h4>Видеографы</h4>
+                    <p>Экскурсии и репортажи</p>
+                </div>
+                <div style="text-align: center;">
+                    <div style="width: 100px; height: 100px; background: #9b59b6; border-radius: 50%; margin: 0 auto 15px; display: flex; align-items: center; justify-content: center; font-size: 2rem;">
+                        🤝
+                    </div>
+                    <h4>Партнёры</h4>
+                    <p>Местные мастера и гиды</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Призыв к действию -->
+        <div class="hero" style="margin-top: 60px; background: linear-gradient(135deg, #f8f9fa, #e9ecef);">
+            <h2>Присоединяйтесь к сообществу!</h2>
+            <p>Оставляйте отзывы, делитесь впечатлениями, предлагайте идеи для улучшения сайта.</p>
+            <div style="display: flex; gap: 20px; justify-content: center; margin-top: 30px; flex-wrap: wrap;">
+                <a href="/feedback/" class="btn">Оставить отзыв</a>
+                <a href="/contact/" class="btn" style="background: linear-gradient(135deg, #2ecc71, #27ae60);">Связаться с нами</a>
+                <a href="/blog/" class="btn" style="background: linear-gradient(135deg, #9b59b6, #8e44ad);">Читать новости</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>© 2025 Pskov Live. Ваш гид по древнему Пскову. Все права защищены.</p>
+        <p style="margin-top: 10px; font-size: 0.9rem; opacity: 0.8;">Сайт создан с любовью к Пскову</p>
+    </div>
+</body>
+</html>
